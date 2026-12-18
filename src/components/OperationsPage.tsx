@@ -51,6 +51,14 @@ import { TaxesManagementPage } from './TaxesManagementPage';
 import { DiscountsManagementPage } from './DiscountsManagementPage';
 import { TableReservationPage } from './TableReservationPage';
 import { AlertsPage } from './AlertsPage';
+import { CustomersPage } from './CustomersPage';
+import { FeedbackPage } from './FeedbackPage';
+import { CashFlowPage } from './CashFlowPage';
+import { WithdrawalPage } from './WithdrawalPage';
+import { CustomerOrderStatusPage } from './CustomerOrderStatusPage';
+import { ShortcutsPage } from './ShortcutsPage';
+import { UserProfilePage } from './UserProfilePage';
+import { SettingsPage } from './SettingsPage';
 
 interface OperationsPageProps {
   onNavigateToBilling: (table?: Table) => void;
@@ -118,6 +126,14 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
   const [isDiscountsOpen, setIsDiscountsOpen] = useState<boolean>(false);
   const [isReservationPageOpen, setIsReservationPageOpen] = useState<boolean>(false);
   const [isAlertsOpen, setIsAlertsOpen] = useState<boolean>(false);
+  const [isCustomersOpen, setIsCustomersOpen] = useState<boolean>(false);
+  const [isFeedbackOpen, setIsFeedbackOpen] = useState<boolean>(false);
+  const [isCashFlowOpen, setIsCashFlowOpen] = useState<boolean>(false);
+  const [isWithdrawalOpen, setIsWithdrawalOpen] = useState<boolean>(false);
+  const [isOrderStatusOpen, setIsOrderStatusOpen] = useState<boolean>(false);
+  const [isShortcutsOpen, setIsShortcutsOpen] = useState<boolean>(false);
+  const [isUserProfileOpen, setIsUserProfileOpen] = useState<boolean>(false);
+  const [isSettingsPageOpen, setIsSettingsPageOpen] = useState<boolean>(false);
   const [syncProgress, setSyncProgress] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -132,6 +148,14 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
     setIsDuePaymentPageOpen(false);
     setIsDayEndOpen(false);
     setIsAlertsOpen(false);
+    setIsCustomersOpen(false);
+    setIsFeedbackOpen(false);
+    setIsCashFlowOpen(false);
+    setIsWithdrawalOpen(false);
+    setIsOrderStatusOpen(false);
+    setIsShortcutsOpen(false);
+    setIsUserProfileOpen(false);
+    setIsSettingsPageOpen(false);
     if (onClearInitialSection) {
       onClearInitialSection();
     }
@@ -162,6 +186,14 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
       setIsDuePaymentPageOpen(false);
       setIsDayEndOpen(false);
       setIsAlertsOpen(false);
+      setIsCustomersOpen(false);
+      setIsFeedbackOpen(false);
+      setIsCashFlowOpen(false);
+      setIsWithdrawalOpen(false);
+      setIsOrderStatusOpen(false);
+      setIsShortcutsOpen(false);
+      setIsUserProfileOpen(false);
+      setIsSettingsPageOpen(false);
     }
   }, [initialOpenSection]);
 
@@ -388,6 +420,38 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
     );
   }
 
+  if (isCustomersOpen) {
+    return <CustomersPage onBack={handleBackToAllOperations} />;
+  }
+
+  if (isFeedbackOpen) {
+    return <FeedbackPage onBack={handleBackToAllOperations} />;
+  }
+
+  if (isCashFlowOpen) {
+    return <CashFlowPage onBack={handleBackToAllOperations} />;
+  }
+
+  if (isWithdrawalOpen) {
+    return <WithdrawalPage onBack={handleBackToAllOperations} />;
+  }
+
+  if (isOrderStatusOpen) {
+    return <CustomerOrderStatusPage onBack={handleBackToAllOperations} />;
+  }
+
+  if (isShortcutsOpen) {
+    return <ShortcutsPage onBack={handleBackToAllOperations} />;
+  }
+
+  if (isUserProfileOpen) {
+    return <UserProfilePage onBack={handleBackToAllOperations} />;
+  }
+
+  if (isSettingsPageOpen) {
+    return <SettingsPage onBack={handleBackToAllOperations} />;
+  }
+
   return (
     <div className="flex-1 flex flex-col bg-[#f7f4ed] overflow-hidden select-none">
       
@@ -480,8 +544,9 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
             />
             <OperationTile
               icon={<Sliders className="w-4 h-4" />}
-              label="Custom Order Status"
-              onClick={() => setActiveModal('custom-status')}
+              label="Customer Order Status"
+              onClick={() => setIsOrderStatusOpen(true)}
+              highlight
             />
           </div>
         </div>
@@ -503,10 +568,8 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
             <OperationTile
               icon={<Banknote className="w-4 h-4" />}
               label="Cash Flow"
-              onClick={() => {
-                setCashActionType('Cash Flow');
-                setActiveModal('cash-register');
-              }}
+              onClick={() => setIsCashFlowOpen(true)}
+              highlight
             />
             <OperationTile
               icon={<Calendar className="w-4 h-4 text-[#731b21]" />}
@@ -517,10 +580,8 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
             <OperationTile
               icon={<ArrowDownCircle className="w-4 h-4" />}
               label="Withdrawal"
-              onClick={() => {
-                setCashActionType('Withdrawal');
-                setActiveModal('cash-register');
-              }}
+              onClick={() => setIsWithdrawalOpen(true)}
+              highlight
             />
             <OperationTile
               icon={<Percent className="w-4 h-4" />}
@@ -572,12 +633,14 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
             <OperationTile
               icon={<Users className="w-4 h-4" />}
               label="Customers"
-              onClick={() => setActiveModal('customers')}
+              onClick={() => setIsCustomersOpen(true)}
+              highlight
             />
             <OperationTile
               icon={<MessageSquare className="w-4 h-4" />}
               label="Feedback"
-              onClick={() => setActiveModal('feedback')}
+              onClick={() => setIsFeedbackOpen(true)}
+              highlight
             />
             <OperationTile
               icon={<Boxes className="w-4 h-4" />}
@@ -604,7 +667,8 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
             <OperationTile
               icon={<UserCheck className="w-4 h-4" />}
               label="Billing User Profile"
-              onClick={onOpenSettings}
+              onClick={() => setIsUserProfileOpen(true)}
+              highlight
             />
             <OperationTile
               icon={<RefreshCw className={`w-4 h-4 ${syncProgress ? 'animate-spin text-maroon-900' : ''}`} />}
@@ -621,7 +685,8 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
             <OperationTile
               icon={<HelpCircle className="w-4 h-4" />}
               label="Shortcuts"
-              onClick={() => setActiveModal('shortcuts')}
+              onClick={() => setIsShortcutsOpen(true)}
+              highlight
             />
             <OperationTile
               icon={<Languages className="w-4 h-4" />}
@@ -631,7 +696,8 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
             <OperationTile
               icon={<Settings className="w-4 h-4" />}
               label="Settings"
-              onClick={onOpenSettings}
+              onClick={() => setIsSettingsPageOpen(true)}
+              highlight
             />
           </div>
         </div>
@@ -711,181 +777,6 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
         </div>
       )}
 
-      {/* 2. Cash Flow / Expense / Withdrawal Modal */}
-      {activeModal === 'cash-register' && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/70 backdrop-blur-xs select-none">
-          <div className="bg-[#f7f4ed] w-full max-w-xl rounded-2xl shadow-2xl border border-stone-300 overflow-hidden flex flex-col max-h-[88vh]">
-            <div className="bg-gradient-to-r from-maroon-900 to-maroon-800 px-5 py-3.5 text-white flex items-center justify-between">
-              <div>
-                <h3 className="font-bold text-sm sm:text-base flex items-center gap-2">
-                  <Banknote className="w-5 h-5 text-amber-300" />
-                  <span>Cash Flow, Expense & Withdrawal Register</span>
-                </h3>
-                <p className="text-xs text-amber-200/80">Current Drawer Balance: ₹{totalCashDrawer.toLocaleString('en-IN')}</p>
-              </div>
-              <button onClick={() => setActiveModal(null)} className="p-1 rounded-lg hover:bg-white/20 text-white cursor-pointer">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="p-5 flex-1 overflow-y-auto space-y-4">
-              {/* Add Entry Form */}
-              <form onSubmit={handleAddCashEntry} className="p-3.5 bg-white rounded-xl border border-stone-200 space-y-3">
-                <div className="flex gap-2">
-                  {(['Cash Flow', 'Expense', 'Withdrawal'] as const).map((t) => (
-                    <button
-                      key={t}
-                      type="button"
-                      onClick={() => setCashActionType(t)}
-                      className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                        cashActionType === t
-                          ? 'bg-maroon-800 text-white shadow-xs'
-                          : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
-                      }`}
-                    >
-                      {t}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <input
-                    type="number"
-                    placeholder="Amount (₹)"
-                    value={newCashAmount}
-                    onChange={(e) => setNewCashAmount(e.target.value)}
-                    className="w-full px-3 py-1.5 bg-stone-50 border border-stone-300 rounded-lg text-xs font-mono font-bold"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Reason / Note"
-                    value={newCashNote}
-                    onChange={(e) => setNewCashNote(e.target.value)}
-                    className="w-full px-3 py-1.5 bg-stone-50 border border-stone-300 rounded-lg text-xs font-medium"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  className="w-full py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs transition-all"
-                >
-                  Record Entry
-                </button>
-              </form>
-
-              {/* Transactions List */}
-              <div className="divide-y divide-stone-100 bg-white rounded-xl border border-stone-200 p-3">
-                <div className="text-[11px] font-bold text-stone-500 uppercase tracking-wider mb-2">Today's Cash Ledger</div>
-                {cashEntries.map((it) => (
-                  <div key={it.id} className="py-2 flex items-center justify-between text-xs">
-                    <div>
-                      <div className="font-bold text-stone-800">{it.type}</div>
-                      <div className="text-[10px] text-stone-500">{it.note} • {it.time}</div>
-                    </div>
-                    <div className={`font-mono font-bold ${it.type === 'Expense' || it.type === 'Withdrawal' ? 'text-rose-600' : 'text-emerald-700'}`}>
-                      {it.type === 'Expense' || it.type === 'Withdrawal' ? '-' : '+'}₹{it.amount}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="px-5 py-3 bg-[#ede8dd] border-t border-stone-300 flex justify-between items-center text-xs">
-              <span className="text-stone-600">Register: <strong>Counter #1 (Manager)</strong></span>
-              <button onClick={() => setActiveModal(null)} className="px-4 py-1.5 rounded-lg bg-maroon-800 text-white font-bold">
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 3. Customers CRM Modal */}
-      {activeModal === 'customers' && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/70 backdrop-blur-xs select-none">
-          <div className="bg-[#f7f4ed] w-full max-w-2xl rounded-2xl shadow-2xl border border-stone-300 overflow-hidden flex flex-col max-h-[85vh]">
-            <div className="bg-gradient-to-r from-maroon-900 to-maroon-800 px-5 py-3.5 text-white flex items-center justify-between">
-              <div>
-                <h3 className="font-bold text-sm sm:text-base flex items-center gap-2">
-                  <Users className="w-5 h-5 text-amber-300" />
-                  <span>Customer Directory & Loyalty Profiles</span>
-                </h3>
-                <p className="text-xs text-amber-200/80">Manage regular diners, loyalty points, and purchase history</p>
-              </div>
-              <button onClick={() => setActiveModal(null)} className="p-1 rounded-lg hover:bg-white/20 text-white cursor-pointer">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="p-4 flex-1 overflow-y-auto space-y-2.5">
-              {customerList.map((c, idx) => (
-                <div key={idx} className="p-3.5 rounded-xl bg-white border border-stone-200 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-full bg-amber-100 text-maroon-900 font-bold text-xs flex items-center justify-center font-mono">
-                      {c.name.charAt(0)}
-                    </div>
-                    <div>
-                      <div className="text-xs sm:text-sm font-bold text-stone-900">{c.name}</div>
-                      <div className="text-[11px] text-stone-500 font-mono">{c.phone}</div>
-                    </div>
-                  </div>
-
-                  <div className="text-right">
-                    <div className="text-xs font-bold font-mono text-stone-900">₹{c.spend.toLocaleString('en-IN')}</div>
-                    <div className="text-[10px] text-stone-500">{c.visits} Visits • Prefers: {c.favorite}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="px-5 py-3 bg-[#ede8dd] border-t border-stone-300 flex justify-end">
-              <button onClick={() => setActiveModal(null)} className="px-4 py-1.5 rounded-lg bg-maroon-800 text-white font-bold text-xs">
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 4. Feedback & Reviews Modal */}
-      {activeModal === 'feedback' && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/70 backdrop-blur-xs select-none">
-          <div className="bg-[#f7f4ed] w-full max-w-xl rounded-2xl shadow-2xl border border-stone-300 overflow-hidden flex flex-col max-h-[85vh]">
-            <div className="bg-gradient-to-r from-maroon-900 to-maroon-800 px-5 py-3.5 text-white flex items-center justify-between">
-              <div>
-                <h3 className="font-bold text-sm sm:text-base flex items-center gap-2">
-                  <MessageSquare className="w-5 h-5 text-amber-300" />
-                  <span>Customer Reviews & Guest Feedback</span>
-                </h3>
-                <p className="text-xs text-amber-200/80">Average Dining Rating: 4.8 / 5.0 (★)</p>
-              </div>
-              <button onClick={() => setActiveModal(null)} className="p-1 rounded-lg hover:bg-white/20 text-white cursor-pointer">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="p-4 flex-1 overflow-y-auto space-y-3">
-              {feedbackList.map((f, idx) => (
-                <div key={idx} className="p-3.5 rounded-xl bg-white border border-stone-200">
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className="font-bold text-xs text-stone-900">{f.customer}</span>
-                    <span className="text-[11px] text-amber-500 font-bold font-mono">{'★'.repeat(f.rating)}</span>
-                  </div>
-                  <p className="text-xs text-stone-600 italic">"{f.comment}"</p>
-                  <div className="text-[10px] text-stone-400 mt-2">{f.date}</div>
-                </div>
-              ))}
-            </div>
-
-            <div className="px-5 py-3 bg-[#ede8dd] border-t border-stone-300 flex justify-end">
-              <button onClick={() => setActiveModal(null)} className="px-4 py-1.5 rounded-lg bg-maroon-800 text-white font-bold text-xs">
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* 5. Inventory & Stock Modal */}
       {activeModal === 'inventory' && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/70 backdrop-blur-xs select-none">
@@ -930,45 +821,6 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
             <div className="px-5 py-3 bg-[#ede8dd] border-t border-stone-300 flex justify-end">
               <button onClick={() => setActiveModal(null)} className="px-4 py-1.5 rounded-lg bg-maroon-800 text-white font-bold text-xs">
                 Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 6. Keyboard Shortcuts Modal */}
-      {activeModal === 'shortcuts' && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/70 backdrop-blur-xs select-none">
-          <div className="bg-[#f7f4ed] w-full max-w-md rounded-2xl shadow-2xl border border-stone-300 overflow-hidden flex flex-col">
-            <div className="bg-gradient-to-r from-maroon-900 to-maroon-800 px-5 py-3.5 text-white flex items-center justify-between">
-              <h3 className="font-bold text-sm sm:text-base flex items-center gap-2">
-                <HelpCircle className="w-5 h-5 text-amber-300" />
-                <span>POS Keyboard Shortcuts</span>
-              </h3>
-              <button onClick={() => setActiveModal(null)} className="p-1 rounded-lg hover:bg-white/20 text-white cursor-pointer">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="p-4 space-y-2 text-xs">
-              {[
-                { key: 'F1', desc: 'Home Table Floor Map' },
-                { key: 'F2', desc: 'Search Dish Item / Short Code' },
-                { key: 'F3', desc: 'Kitchen Order Ticket (KOT)' },
-                { key: 'F4', desc: 'Save & Print Invoice' },
-                { key: 'F8', desc: 'Quick Cash Payment' },
-                { key: 'Esc', desc: 'Close Active Modal / Back' },
-              ].map((s, idx) => (
-                <div key={idx} className="p-2.5 rounded-lg bg-white border border-stone-200 flex items-center justify-between">
-                  <span className="font-mono font-bold px-2 py-0.5 rounded bg-stone-200 text-stone-900 border border-stone-300">{s.key}</span>
-                  <span className="text-stone-700 font-medium">{s.desc}</span>
-                </div>
-              ))}
-            </div>
-
-            <div className="px-5 py-3 bg-[#ede8dd] border-t border-stone-300 flex justify-end">
-              <button onClick={() => setActiveModal(null)} className="px-4 py-1.5 rounded-lg bg-maroon-800 text-white font-bold text-xs">
-                Got it
               </button>
             </div>
           </div>

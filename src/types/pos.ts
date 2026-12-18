@@ -163,3 +163,155 @@ export interface HoldOrder {
   amount: number;
   notes?: string;
 }
+
+export interface CustomerProfile {
+  id: string;
+  name: string;
+  phone: string;
+  email?: string;
+  address: string;
+  locality: string;
+  tier: 'VIP' | 'Regular' | 'New' | 'Corporate';
+  totalVisits: number;
+  totalSpend: number;
+  dueBalance: number;
+  loyaltyPoints: number;
+  favoriteDish: string;
+  preferredChannel: 'Dine In' | 'Delivery' | 'Pick Up' | 'Swiggy' | 'Zomato';
+  lastVisit: string;
+  birthday?: string;
+  gstNumber?: string;
+  notes?: string;
+}
+
+export interface CustomerOrderHistoryRecord {
+  id: string;
+  billNo: string;
+  kotNo: string;
+  kotRecordId?: string;
+  customerId?: string;
+  customerName: string;
+  customerPhone: string;
+  customerLocation: string;
+  isWalkIn?: boolean;
+  orderType: 'Dine In' | 'Takeaway' | 'Delivery' | 'Zomato' | 'Swiggy' | 'Direct Online';
+  channelSubLabel: string;
+  tableOrChannel: string;
+  orderTime: string;
+  orderDate: string;
+  serverName: string;
+  paymentMode: 'Card' | 'Cash' | 'Online Paid' | 'UPI' | 'Credit / Due' | 'COD';
+  status: 'Completed' | 'Due' | 'Cancelled' | 'Accepted' | 'Saved';
+  subtotal: number;
+  cgst: number;
+  sgst: number;
+  amount: number;
+  items: Array<{
+    name: string;
+    category: string;
+    quantity: number;
+    rate: number;
+    notes?: string;
+  }>;
+}
+
+export interface CustomerFeedbackRecord {
+  id: string;
+  customerName: string;
+  customerPhone?: string;
+  rating: number;
+  comment: string;
+  favoriteDish: string;
+  orderType: 'Dine In' | 'Delivery' | 'Pick Up' | 'Swiggy' | 'Zomato';
+  billNo?: string;
+  date: string;
+  status: 'Published' | 'Needs Follow-up' | 'Resolved';
+  managerReply?: string;
+}
+
+export interface CashFlowEntry {
+  id: string;
+  voucherNo: string;
+  date: string;
+  time: string;
+  category: 'Opening Float' | 'Dine In' | 'Pick Up' | 'Delivery' | 'Online Aggregator' | 'Manual Cash In' | 'Expense' | 'Withdrawal';
+  flowDirection: 'in' | 'out';
+  channel: 'Dine In' | 'Pick Up' | 'Delivery' | 'Counter' | 'Bank / Safe';
+  paymentMode: 'Cash' | 'UPI' | 'Card' | 'COD Cash';
+  referenceNo?: string;
+  customerOrParty: string;
+  note: string;
+  handledBy: string;
+  amount: number;
+}
+
+export interface WithdrawalEntry {
+  id: string;
+  voucherNo: string;
+  date: string;
+  time: string;
+  type: 'Safe Drop' | 'Bank Deposit' | 'Vendor Payout' | 'Petty Cash' | 'Staff Advance';
+  recipient: string;
+  approvedBy: string;
+  counterName: string;
+  paymentSource: 'Main Cash Drawer' | 'Counter #2 Cash' | 'Petty Cash Box';
+  amount: number;
+  status: 'Completed' | 'Pending Verification';
+  note: string;
+}
+
+export interface CustomerOrderStatusRecord {
+  id: string;
+  kotNo: string;
+  billNo: string;
+  status: 'New Order' | 'Preparing' | 'Ready';
+  orderType: 'Dine In' | 'Pick Up' | 'Delivery' | 'Swiggy' | 'Zomato';
+  tableOrChannel: string;
+  floorZone: string;
+  customerName: string;
+  customerPhone: string;
+  customerLocation: string;
+  serverName: string;
+  orderTime: string;
+  orderDate: string;
+  elapsedMinutes: number;
+  estimatedReadyMinutes: number;
+  paymentMode: string;
+  subtotal: number;
+  cgst: number;
+  sgst: number;
+  grandTotal: number;
+  items: Array<{
+    name: string;
+    category: string;
+    quantity: number;
+    rate: number;
+    notes?: string;
+  }>;
+}
+
+export interface PosShortcutRule {
+  id: string;
+  operationId: string;
+  operationName: string;
+  operationCategory: 'Billing' | 'Orders & KOT' | 'Navigation' | 'Payments' | 'Operations';
+  keyCode: string;
+  shortCode?: string;
+  description: string;
+  isActive: boolean;
+}
+
+export interface BillingUserProfile {
+  id: string;
+  name: string;
+  username: string;
+  role: 'Owner / Admin' | 'Outlet Manager' | 'Senior Cashier' | 'Captain / Steward';
+  phone: string;
+  email: string;
+  assignedCounter: string;
+  pinCode: string;
+  shiftTiming: string;
+  status: 'Active' | 'Off Duty' | 'Suspended';
+  lastLogin: string;
+  permissions: string[];
+}
