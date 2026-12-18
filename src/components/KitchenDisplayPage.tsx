@@ -477,10 +477,10 @@ export const KitchenDisplayPage: React.FC<KitchenDisplayPageProps> = () => {
       </div>
 
       {/* ========================================================= */}
-      {/* 8-TICKET GRID: Fits 8 Tickets on Screen Without Scrolling */}
-      {/* Grid: 4 columns x 2 rows = 8 tickets perfectly sized      */}
+      {/* FULL-TICKET GRID: Displays every KOT item without card    */}
+      {/* clipping; container scrolls if tickets exceed viewport    */}
       {/* ========================================================= */}
-      <div className="flex-1 p-2 sm:p-2.5 overflow-hidden flex flex-col min-h-0">
+      <div className="flex-1 p-2.5 sm:p-3 overflow-y-auto flex flex-col min-h-0">
         
         {filteredTickets.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center p-6 bg-white/80 rounded-xl border border-dashed border-[#ded5c2]">
@@ -501,8 +501,8 @@ export const KitchenDisplayPage: React.FC<KitchenDisplayPageProps> = () => {
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-4 grid-rows-2 gap-2 sm:gap-2.5 h-full w-full">
-            {filteredTickets.slice(0, 8).map((ticket) => {
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 w-full items-stretch">
+            {filteredTickets.map((ticket) => {
               const isCooking = ticket.status === 'cooking';
               const isCompleted = ticket.status === 'completed';
 
@@ -598,7 +598,7 @@ export const KitchenDisplayPage: React.FC<KitchenDisplayPageProps> = () => {
                   {/* ========================================================= */}
                   {/* TICKET BODY: Department divisions with background #fdfaf6 */}
                   {/* ========================================================= */}
-                  <div className="px-2.5 py-1.5 flex-1 overflow-y-auto min-h-0 space-y-1.5 bg-[#ffffff]">
+                  <div className="px-2.5 py-2 flex-1 space-y-2 bg-[#ffffff]">
                     {departmentsInTicket.map((dept) => {
                       const deptItems = itemsToRender.filter((it) => it.department === dept);
 
