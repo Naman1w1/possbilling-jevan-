@@ -24,8 +24,10 @@ import { RecentDrawer } from './components/RecentDrawer';
 import { ItemOnOffPage } from './components/ItemOnOffPage';
 import { DayEndSummaryPage } from './components/DayEndSummaryPage';
 import { LiveChannelOrdersModal } from './components/LiveChannelOrdersModal';
-import { INITIAL_TABLES, MOCK_RESERVATIONS, MOCK_QUICK_ORDERS, MOCK_TAX_RULES, MOCK_DISCOUNT_RULES } from './data/mockData';
-import { Table, TableStatus, ZoneId, Reservation, QuickOrder, TaxRule, DiscountRule } from './types/pos';
+import { AlertsPage } from './components/AlertsPage';
+import { HoldOrdersPage } from './components/HoldOrdersPage';
+import { INITIAL_TABLES, MOCK_RESERVATIONS, MOCK_QUICK_ORDERS, MOCK_TAX_RULES, MOCK_DISCOUNT_RULES, MOCK_ALERTS, MOCK_HOLD_ORDERS } from './data/mockData';
+import { Table, TableStatus, ZoneId, Reservation, QuickOrder, TaxRule, DiscountRule, SystemAlert, HoldOrder, OrderItem } from './types/pos';
 
 export const App: React.FC = () => {
   // State
@@ -37,7 +39,7 @@ export const App: React.FC = () => {
 
   // Active table for POS Billing Page redirect
   const [billingTable, setBillingTable] = useState<Table | null>(null);
-  const [currentView, setCurrentView] = useState<'tables' | 'operations' | 'kds' | 'live-view' | 'orders' | 'item-on-off' | 'day-end'>('tables');
+  const [currentView, setCurrentView] = useState<'tables' | 'operations' | 'kds' | 'live-view' | 'orders' | 'item-on-off' | 'day-end' | 'alerts' | 'hold'>('tables');
   const [liveViewTab, setLiveViewTab] = useState<'order-view' | 'kot-view'>('order-view');
   const [liveViewKdsMode, setLiveViewKdsMode] = useState<'live' | 'recent'>('live');
   const [isRecentDrawerOpen, setIsRecentDrawerOpen] = useState<boolean>(false);
@@ -56,12 +58,14 @@ export const App: React.FC = () => {
   const [isKdsOpen, setIsKdsOpen] = useState<boolean>(false);
   const [isReportsOpen, setIsReportsOpen] = useState<boolean>(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
-  const [operationsInitialSection, setOperationsInitialSection] = useState<'tables' | 'menu' | 'reservation' | 'taxes' | 'discounts' | null>(null);
+  const [operationsInitialSection, setOperationsInitialSection] = useState<'tables' | 'menu' | 'reservation' | 'taxes' | 'discounts' | 'alerts' | null>(null);
   const [liveChannelModal, setLiveChannelModal] = useState<'Delivery' | 'Pick Up' | null>(null);
   const [reservations, setReservations] = useState<Reservation[]>(MOCK_RESERVATIONS);
   const [quickOrders, setQuickOrders] = useState<QuickOrder[]>(MOCK_QUICK_ORDERS);
   const [taxRules, setTaxRules] = useState<TaxRule[]>(MOCK_TAX_RULES);
   const [discountRules, setDiscountRules] = useState<DiscountRule[]>(MOCK_DISCOUNT_RULES);
+  const [alerts, setAlerts] = useState<SystemAlert[]>(MOCK_ALERTS);
+  const [holdOrders, setHoldOrders] = useState<HoldOrder[]>(MOCK_HOLD_ORDERS);
 
   // Active counts for legend and badges
   const activeCounts = useMemo(() => {
@@ -273,8 +277,64 @@ export const App: React.FC = () => {
     }
   };
 
+  const handleHoldFromBilling = (holdData: {
+    table: Table;
+    items: OrderItem[];
+    amount: number;
+    customerName?: string;
+    customerPhone?: string;
+    orderType: 'Dine In' | 'Delivery' | 'Pick Up';
+  }) => {
+    const nextNum = holdOrders.length + 1;
+    const newHold: HoldOrder = {
+      id: `hold-${Date.now()}`,
+      holdNo: `HOLD-${String(nextNum).padStart(2, '0')}`,
+      orderType: holdData.orderType,
+      tableId: holdData.table.id,
+      tableLabel: `Table ${holdData.table.id} (${holdData.table.zone})`,
+      customerName: holdData.customerName,
+      customerPhone: holdData.customerPhone,
+      serverName: holdData.table.serverName || 'Captain Ramesh',
+      reason: 'Held from Billing Screen',
+      heldAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      items: holdData.items,
+      amount: holdData.amount,
+    };
+    setHoldOrders((prev) => [newHold, ...prev]);
+  };
+
+  const handleResumeHoldOrder = (order: HoldOrder) => {
+    setHoldOrders((prev) => prev.filter((h) => h.id !== order.id));
+    const targetTable =
+      (order.tableId && tables.find((t) => t.id === order.tableId)) ||
+      tables.find((t) => t.status === 'blank') ||
+      tables[0];
+
+    const resumedTable: Table = {
+      ...targetTable,
+      status: 'running',
+      items: order.items,
+      amount: order.amount,
+      customerName: order.customerName || targetTable.customerName,
+      customerPhone: order.customerPhone || targetTable.customerPhone,
+      orderType: order.orderType === 'Counter' ? 'Pick Up' : order.orderType,
+    };
+    handleUpdateTable(resumedTable);
+    setBillingTable(resumedTable);
+    setCurrentView('tables');
+  };
+
+  const handleDiscardHoldOrder = (orderId: string) => {
+    setHoldOrders((prev) => prev.filter((h) => h.id !== orderId));
+  };
+
+  const activeAlertsCount = useMemo(
+    () => alerts.filter((a) => !a.isResolved).length,
+    [alerts]
+  );
+
   return (
-    <div className={`relative ${billingTable || currentView === 'operations' || currentView === 'kds' || currentView === 'live-view' ? 'h-screen overflow-hidden' : 'min-h-screen'} bg-[#f7f4ed] text-stone-800 font-sans flex flex-col antialiased selection:bg-maroon-800 selection:text-white`}>
+    <div className={`relative ${billingTable || currentView === 'operations' || currentView === 'kds' || currentView === 'live-view' || currentView === 'alerts' || currentView === 'hold' ? 'h-screen overflow-hidden' : 'min-h-screen'} bg-[#f7f4ed] text-stone-800 font-sans flex flex-col antialiased selection:bg-maroon-800 selection:text-white`}>
       
       {/* Decorative Traditional Indian Mandala Ambient Watermarks */}
       <MandalaBackground />
@@ -308,11 +368,16 @@ export const App: React.FC = () => {
           setCurrentView('item-on-off');
         }}
         onOpenHold={() => {
-          alert('Hold Orders:\n• HOLD-01: Table A14 (Awaiting dessert choice)\n• HOLD-02: Counter Order (Cash mismatch check)');
+          setBillingTable(null);
+          setCurrentView('hold');
         }}
         onOpenAlerts={() => {
-          alert('System Alerts:\n• Table A1 seated > 4 hours\n• Low inventory warning: Solkadhi (4 units left)\n• Swiggy incoming delivery order pending accept');
+          setBillingTable(null);
+          setCurrentView('alerts');
         }}
+        holdCount={holdOrders.length}
+        alertsCount={activeAlertsCount}
+        activeView={billingTable ? 'billing' : currentView}
       />
 
       {/* Conditional View: When table is clicked, redirect to POS Billing Page, else Operations or Table View */}
@@ -331,6 +396,7 @@ export const App: React.FC = () => {
             setBillingTable(null);
             setTableForPrint(tbl);
           }}
+          onHoldOrder={handleHoldFromBilling}
         />
       ) : currentView === 'operations' ? (
         <OperationsPage
@@ -387,6 +453,8 @@ export const App: React.FC = () => {
           onUpdateTaxRules={(newRules) => setTaxRules(newRules)}
           discountRules={discountRules}
           onUpdateDiscountRules={(newRules) => setDiscountRules(newRules)}
+          alerts={alerts}
+          onUpdateAlerts={setAlerts}
         />
       ) : currentView === 'kds' ? (
         <KitchenDisplayPage
@@ -465,6 +533,30 @@ export const App: React.FC = () => {
           onBack={() => {
             setCurrentView('operations');
           }}
+        />
+      ) : currentView === 'alerts' ? (
+        <AlertsPage
+          onBack={() => {
+            setCurrentView('tables');
+          }}
+          backLabel="Back"
+          alerts={alerts}
+          onUpdateAlerts={setAlerts}
+          onNavigateToTable={(tableId) => {
+            const matched = tables.find((t) => t.id === tableId);
+            if (matched) {
+              setBillingTable(matched);
+            }
+          }}
+        />
+      ) : currentView === 'hold' ? (
+        <HoldOrdersPage
+          onBack={() => {
+            setCurrentView('tables');
+          }}
+          holdOrders={holdOrders}
+          onResumeHoldOrder={handleResumeHoldOrder}
+          onDiscardHoldOrder={handleDiscardHoldOrder}
         />
       ) : (
         <>

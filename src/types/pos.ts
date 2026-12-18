@@ -134,3 +134,32 @@ export interface DiscountRule {
   isActive: boolean;
   description?: string;
 }
+
+export interface SystemAlert {
+  id: string;
+  title: string;
+  description: string;
+  category: 'Table' | 'Inventory' | 'Online Order' | 'Kitchen' | 'System';
+  severity: 'critical' | 'warning' | 'info';
+  timestamp: string;
+  sourceLabel?: string;
+  tableId?: string;
+  isRead: boolean;
+  isResolved: boolean;
+}
+
+export interface HoldOrder {
+  id: string;
+  holdNo: string;
+  orderType: 'Dine In' | 'Counter' | 'Delivery' | 'Pick Up';
+  tableId?: string;
+  tableLabel: string;
+  customerName?: string;
+  customerPhone?: string;
+  serverName?: string;
+  reason: string;
+  heldAt: string;
+  items: OrderItem[];
+  amount: number;
+  notes?: string;
+}

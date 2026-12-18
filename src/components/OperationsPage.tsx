@@ -39,8 +39,8 @@ import {
   SlidersHorizontal,
   ArrowLeft
 } from 'lucide-react';
-import { Table, Reservation, TaxRule, DiscountRule } from '../types/pos';
-import { MENU_CATALOG, MOCK_RESERVATIONS, MOCK_TAX_RULES, MOCK_DISCOUNT_RULES } from '../data/mockData';
+import { Table, Reservation, TaxRule, DiscountRule, SystemAlert } from '../types/pos';
+import { MENU_CATALOG, MOCK_RESERVATIONS, MOCK_TAX_RULES, MOCK_DISCOUNT_RULES, MOCK_ALERTS } from '../data/mockData';
 import { DayEndSummaryPage } from './DayEndSummaryPage';
 import { DuePaymentPage } from './DuePaymentPage';
 import { TableManagementPage } from './TableManagementPage';
@@ -50,6 +50,7 @@ import { MenuManagementPage } from './MenuManagementPage';
 import { TaxesManagementPage } from './TaxesManagementPage';
 import { DiscountsManagementPage } from './DiscountsManagementPage';
 import { TableReservationPage } from './TableReservationPage';
+import { AlertsPage } from './AlertsPage';
 
 interface OperationsPageProps {
   onNavigateToBilling: (table?: Table) => void;
@@ -63,7 +64,7 @@ interface OperationsPageProps {
   tables: Table[];
   onPrintBill?: (table: Table) => void;
   onUpdateTables?: (tables: Table[]) => void;
-  initialOpenSection?: 'tables' | 'menu' | 'reservation' | 'taxes' | 'discounts' | null;
+  initialOpenSection?: 'tables' | 'menu' | 'reservation' | 'taxes' | 'discounts' | 'alerts' | null;
   onClearInitialSection?: () => void;
   reservations?: Reservation[];
   onUpdateReservations?: (res: Reservation[]) => void;
@@ -72,6 +73,8 @@ interface OperationsPageProps {
   onUpdateTaxRules?: (rules: TaxRule[]) => void;
   discountRules?: DiscountRule[];
   onUpdateDiscountRules?: (rules: DiscountRule[]) => void;
+  alerts?: SystemAlert[];
+  onUpdateAlerts?: (alerts: SystemAlert[]) => void;
 }
 
 export const OperationsPage: React.FC<OperationsPageProps> = ({
@@ -95,7 +98,14 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
   onUpdateTaxRules,
   discountRules = MOCK_DISCOUNT_RULES,
   onUpdateDiscountRules,
+  alerts: externalAlerts,
+  onUpdateAlerts,
 }) => {
+  const [localAlerts, setLocalAlerts] = useState<SystemAlert[]>(MOCK_ALERTS);
+  const alerts = externalAlerts ?? localAlerts;
+  const handleUpdateAlerts = onUpdateAlerts ?? setLocalAlerts;
+  const activeAlertsCount = alerts.filter((a) => !a.isResolved).length;
+
   // Modal states for interactive features
   const [activeModal, setActiveModal] = useState<string | null>(null);
   const [isDayEndOpen, setIsDayEndOpen] = useState<boolean>(false);
@@ -107,6 +117,7 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
   const [isTaxesOpen, setIsTaxesOpen] = useState<boolean>(false);
   const [isDiscountsOpen, setIsDiscountsOpen] = useState<boolean>(false);
   const [isReservationPageOpen, setIsReservationPageOpen] = useState<boolean>(false);
+  const [isAlertsOpen, setIsAlertsOpen] = useState<boolean>(false);
   const [syncProgress, setSyncProgress] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -120,6 +131,7 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
     setIsItemOnOffOpen(false);
     setIsDuePaymentPageOpen(false);
     setIsDayEndOpen(false);
+    setIsAlertsOpen(false);
     if (onClearInitialSection) {
       onClearInitialSection();
     }
@@ -132,6 +144,7 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
       else if (initialOpenSection === 'taxes') setIsTaxesOpen(true);
       else if (initialOpenSection === 'discounts') setIsDiscountsOpen(true);
       else if (initialOpenSection === 'reservation') setIsReservationPageOpen(true);
+      else if (initialOpenSection === 'alerts') setIsAlertsOpen(true);
 
       // Clear in parent so subsequent opens from menu default to All Operations
       if (onClearInitialSection) {
@@ -148,6 +161,7 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
       setIsItemOnOffOpen(false);
       setIsDuePaymentPageOpen(false);
       setIsDayEndOpen(false);
+      setIsAlertsOpen(false);
     }
   }, [initialOpenSection]);
 
@@ -355,6 +369,21 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
         reservations={reservations}
         onUpdateReservations={onUpdateReservations}
         onSeatCustomer={onSeatCustomer}
+      />
+    );
+  }
+
+  if (isAlertsOpen) {
+    return (
+      <AlertsPage
+        onBack={handleBackToAllOperations}
+        backLabel="Back"
+        alerts={alerts}
+        onUpdateAlerts={handleUpdateAlerts}
+        onNavigateToTable={(tableId) => {
+          const matched = tables.find((t) => t.id === tableId);
+          if (matched) onNavigateToBilling(matched);
+        }}
       />
     );
   }
@@ -585,8 +614,9 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
             <OperationTile
               icon={<Bell className="w-4 h-4" />}
               label="Alerts"
-              onClick={() => setActiveModal('alerts')}
-              badge="3"
+              onClick={() => setIsAlertsOpen(true)}
+              highlight
+              badge={activeAlertsCount > 0 ? String(activeAlertsCount) : undefined}
             />
             <OperationTile
               icon={<HelpCircle className="w-4 h-4" />}
@@ -1037,55 +1067,6 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
             <div className="px-5 py-3 bg-[#ede8dd] border-t border-stone-300 flex justify-end">
               <button onClick={() => setActiveModal(null)} className="px-4 py-1.5 rounded-lg bg-maroon-800 text-white font-bold text-xs">
                 Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 9. Alerts Modal */}
-      {activeModal === 'alerts' && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/70 backdrop-blur-xs select-none">
-          <div className="bg-[#f7f4ed] w-full max-w-md rounded-2xl shadow-2xl border border-stone-300 overflow-hidden flex flex-col">
-            <div className="bg-gradient-to-r from-maroon-900 to-maroon-800 px-5 py-3.5 text-white flex items-center justify-between">
-              <h3 className="font-bold text-sm sm:text-base flex items-center gap-2">
-                <Bell className="w-5 h-5 text-amber-300" />
-                <span>Active System Alerts</span>
-              </h3>
-              <button onClick={() => setActiveModal(null)} className="p-1 rounded-lg hover:bg-white/20 text-white cursor-pointer">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="p-4 space-y-2 text-xs">
-              <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-900">
-                <div className="font-bold flex items-center gap-1.5">
-                  <AlertTriangle className="w-4 h-4 text-rose-700" />
-                  <span>Table A1 Exceeded Expected Seating Time</span>
-                </div>
-                <div className="text-[11px] text-rose-700 mt-1">Seated for &gt; 4 hours. Captain informed to present bill.</div>
-              </div>
-
-              <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900">
-                <div className="font-bold flex items-center gap-1.5">
-                  <Clock className="w-4 h-4 text-amber-700" />
-                  <span>Low Inventory: Solkadhi Kokum</span>
-                </div>
-                <div className="text-[11px] text-amber-700 mt-1">Only 1.2 Liters left in storage. Reorder recommended.</div>
-              </div>
-
-              <div className="p-3 rounded-lg bg-blue-50 border border-blue-200 text-blue-900">
-                <div className="font-bold flex items-center gap-1.5">
-                  <Monitor className="w-4 h-4 text-blue-700" />
-                  <span>Swiggy Online Delivery Pending Accept</span>
-                </div>
-                <div className="text-[11px] text-blue-700 mt-1">Order #SW-9821 awaiting kitchen acceptance.</div>
-              </div>
-            </div>
-
-            <div className="px-5 py-3 bg-[#ede8dd] border-t border-stone-300 flex justify-end">
-              <button onClick={() => setActiveModal(null)} className="px-4 py-1.5 rounded-lg bg-maroon-800 text-white font-bold text-xs">
-                Acknowledge All
               </button>
             </div>
           </div>

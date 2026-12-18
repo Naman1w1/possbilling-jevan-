@@ -1,4 +1,4 @@
-import { Table, OrderItem, QuickOrder, Reservation, DishVariation, DishAddon, TaxRule, DiscountRule } from '../types/pos';
+import { Table, OrderItem, QuickOrder, Reservation, DishVariation, DishAddon, TaxRule, DiscountRule, SystemAlert, HoldOrder } from '../types/pos';
 
 export const PIZZA_DEFAULT_VARIATIONS: DishVariation[] = [
   { id: 'v-sm', name: 'Small', price: 220 },
@@ -918,4 +918,134 @@ export const MOCK_DISCOUNT_RULES: DiscountRule[] = [
     isActive: true,
     description: 'Official manager authorization code for internal testing and staff rations'
   }
+];
+
+export const MOCK_ALERTS: SystemAlert[] = [
+  {
+    id: 'alt-1',
+    title: 'Table A1 Exceeded Expected Seating Time',
+    description: 'Guests have been seated for more than 4 hours (268 mins). Bill B-1042 is printed; captain informed to check for settlement.',
+    category: 'Table',
+    severity: 'critical',
+    timestamp: '2 mins ago',
+    sourceLabel: 'Table A1 • AC Zone',
+    tableId: 'A1',
+    isRead: false,
+    isResolved: false,
+  },
+  {
+    id: 'alt-2',
+    title: 'Low Inventory Warning: Solkadhi Kokum Concentrate',
+    description: 'Only 1.2 Liters (4 servings) remaining in store room. Below minimum threshold of 3 Liters. Reorder recommended.',
+    category: 'Inventory',
+    severity: 'warning',
+    timestamp: '12 mins ago',
+    sourceLabel: 'Store Room • Beverages',
+    isRead: false,
+    isResolved: false,
+  },
+  {
+    id: 'alt-3',
+    title: 'Swiggy Online Delivery Pending Acceptance',
+    description: 'Order #SW-9821 (₹649 • 3 items) is awaiting kitchen acceptance for over 3 minutes.',
+    category: 'Online Order',
+    severity: 'info',
+    timestamp: '3 mins ago',
+    sourceLabel: 'Swiggy Express',
+    isRead: false,
+    isResolved: false,
+  },
+  {
+    id: 'alt-4',
+    title: 'Kitchen Printer #2 Paper Roll Low',
+    description: 'Tandoor / Grill KOT printer sensor detected low thermal paper roll.',
+    category: 'Kitchen',
+    severity: 'warning',
+    timestamp: '1 hr ago',
+    sourceLabel: 'KDS Printer #2',
+    isRead: true,
+    isResolved: true,
+  },
+  {
+    id: 'alt-5',
+    title: 'Cloud Billing Backup Completed',
+    description: 'Automatic encrypted snapshot synced 42 invoices and inventory balances to cloud storage.',
+    category: 'System',
+    severity: 'info',
+    timestamp: '2 hrs ago',
+    sourceLabel: 'Cloud Sync',
+    isRead: true,
+    isResolved: true,
+  },
+];
+
+export const MOCK_HOLD_ORDERS: HoldOrder[] = [
+  {
+    id: 'hold-1',
+    holdNo: 'HOLD-01',
+    orderType: 'Dine In',
+    tableId: 'A14',
+    tableLabel: 'Table A14 (Garden)',
+    customerName: 'Pooja Kulkarni',
+    customerPhone: '+91 94223 99881',
+    serverName: 'Vikas M.',
+    reason: 'Awaiting dessert choice',
+    heldAt: '07:15 PM',
+    amount: 642,
+    notes: 'Guest will confirm Gulab Jamun or Solkadhi in 5 mins.',
+    items: [
+      {
+        id: 'p-2',
+        name: 'Corn & Jalapeno',
+        price: 279,
+        quantity: 2,
+        category: 'Freshly made Pizzas',
+        customization: 'Spicy Jalapeno Crunch',
+        isVeg: true,
+        shortCode: 'P02',
+      },
+      {
+        id: 'sd-1',
+        name: 'Fresh Lime Soda',
+        price: 54,
+        quantity: 1,
+        category: 'Soft Drink',
+        isVeg: true,
+        shortCode: 'SD01',
+      },
+    ],
+  },
+  {
+    id: 'hold-2',
+    holdNo: 'HOLD-02',
+    orderType: 'Counter',
+    tableLabel: 'Counter Order #C-04',
+    customerName: 'Vikram Pawar',
+    customerPhone: '+91 98230 55412',
+    serverName: 'Riya Sharma',
+    reason: 'Cash mismatch check',
+    heldAt: '07:28 PM',
+    amount: 515,
+    notes: 'Customer stepped out to withdraw change from ATM.',
+    items: [
+      {
+        id: 'fav-1',
+        name: 'Special Maharashtrian Thali',
+        price: 350,
+        quantity: 1,
+        category: 'Thali',
+        isVeg: true,
+        shortCode: 'TH01',
+      },
+      {
+        id: 'st-1',
+        name: 'Hara Bhara Kebab',
+        price: 140,
+        quantity: 1,
+        category: 'Veg Appetizers',
+        isVeg: true,
+        shortCode: 'ST01',
+      },
+    ],
+  },
 ];

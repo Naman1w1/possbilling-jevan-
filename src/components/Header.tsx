@@ -27,6 +27,9 @@ interface HeaderProps {
   onOpenLiveView?: () => void;
   onOpenItemOnOff?: () => void;
   onOpenOperations?: () => void;
+  holdCount?: number;
+  alertsCount?: number;
+  activeView?: string;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -41,6 +44,9 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenLiveView,
   onOpenItemOnOff,
   onOpenOperations,
+  holdCount = 2,
+  alertsCount = 3,
+  activeView,
 }) => {
   const [itemsActive, setItemsActive] = useState<boolean>(true);
   const [mobileSearchOpen, setMobileSearchOpen] = useState<boolean>(false);
@@ -205,26 +211,38 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               onClick={onOpenHold}
               title="Hold Orders"
-              className="relative flex flex-col items-center justify-center p-1 rounded-lg text-stone-700 hover:text-maroon-900 hover:bg-maroon-50/70 transition-all"
+              className={`relative flex flex-col items-center justify-center p-1 rounded-lg transition-all cursor-pointer ${
+                activeView === 'hold'
+                  ? 'bg-amber-100 text-maroon-950 ring-1 ring-amber-400'
+                  : 'text-stone-700 hover:text-maroon-900 hover:bg-maroon-50/70'
+              }`}
             >
               <PauseCircle className="w-3.5 h-3.5 text-amber-600" />
               <span className="text-[9px] font-medium mt-0.5">Hold</span>
-              <span className="absolute -top-1 -right-1 bg-amber-500 text-white font-mono text-[8px] font-bold px-1 rounded-full">
-                2
-              </span>
+              {holdCount > 0 && (
+                <span className="absolute -top-1 -right-1 bg-amber-500 text-white font-mono text-[8px] font-bold px-1 rounded-full">
+                  {holdCount}
+                </span>
+              )}
             </button>
 
             {/* Alerts */}
             <button
               onClick={onOpenAlerts}
               title="System Alerts"
-              className="relative flex flex-col items-center justify-center p-1 rounded-lg text-stone-700 hover:text-maroon-900 hover:bg-maroon-50/70 transition-all"
+              className={`relative flex flex-col items-center justify-center p-1 rounded-lg transition-all cursor-pointer ${
+                activeView === 'alerts'
+                  ? 'bg-maroon-100 text-maroon-950 ring-1 ring-maroon-400'
+                  : 'text-stone-700 hover:text-maroon-900 hover:bg-maroon-50/70'
+              }`}
             >
-              <Bell className="w-3.5 h-3.5 text-stone-600" />
+              <Bell className={`w-3.5 h-3.5 ${activeView === 'alerts' ? 'text-maroon-900' : 'text-stone-600'}`} />
               <span className="text-[9px] font-medium mt-0.5">Alerts</span>
-              <span className="absolute -top-1 -right-1 bg-rose-600 text-white font-mono text-[8px] font-bold px-1 rounded-full animate-pulse">
-                3
-              </span>
+              {alertsCount > 0 && (
+                <span className="absolute -top-1 -right-1 bg-rose-600 text-white font-mono text-[8px] font-bold px-1 rounded-full animate-pulse">
+                  {alertsCount}
+                </span>
+              )}
             </button>
 
             {/* Logout */}

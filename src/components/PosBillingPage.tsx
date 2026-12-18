@@ -47,6 +47,14 @@ interface PosBillingPageProps {
   onBackToTables: () => void;
   onUpdateTable: (updated: Table) => void;
   onPrintBill: (table: Table) => void;
+  onHoldOrder?: (holdData: {
+    table: Table;
+    items: OrderItem[];
+    amount: number;
+    customerName?: string;
+    customerPhone?: string;
+    orderType: 'Dine In' | 'Delivery' | 'Pick Up';
+  }) => void;
 }
 
 export const PosBillingPage: React.FC<PosBillingPageProps> = ({
@@ -54,6 +62,7 @@ export const PosBillingPage: React.FC<PosBillingPageProps> = ({
   onBackToTables,
   onUpdateTable,
   onPrintBill,
+  onHoldOrder,
 }) => {
   // Local active state
   const [selectedGroup, setSelectedGroup] = useState<string>('Globel Grills');
@@ -364,7 +373,17 @@ export const PosBillingPage: React.FC<PosBillingPageProps> = ({
   };
 
   const handleHold = () => {
-    syncTable('running');
+    const updated = syncTable('running');
+    if (onHoldOrder) {
+      onHoldOrder({
+        table: updated,
+        items: currentItems,
+        amount: grandTotal,
+        customerName: customerName || undefined,
+        customerPhone: customerPhone || undefined,
+        orderType,
+      });
+    }
     alert(`Order placed on HOLD for Table ${table.id}.`);
     onBackToTables();
   };
